@@ -129,10 +129,7 @@ export class DesktopSessions {
   private module: Promise<WebAssembly.Module> | null = null;
   private sweeper: ReturnType<typeof setInterval>;
 
-  constructor(
-    private readonly ctx: PluginContext,
-    private readonly sharp: (input: Buffer) => SharpLike,
-  ) {
+  constructor(private readonly ctx: PluginContext) {
     this.sweeper = setInterval(() => void this.sweep(), 30_000);
     this.sweeper.unref?.();
   }
@@ -282,27 +279,23 @@ export class DesktopSessions {
         clearTimeout(timer);
         resolve(message);
       });
-      this.post(session, { t: "screenshot", id, format: "png", quality: 90 });
+      this.post(session, {
+        t: "screenshot",
+        id,
+        format: options.format === "jpeg" ? "jpeg" : "png",
+        maxWidth: options.maxWidth ?? 1280,
+      });
     });
     if (answer.error || !answer.bytes || !answer.width || !answer.height) {
       throw new Error(answer.error ?? "Empty screenshot");
     }
-    session.width = answer.width;
-    session.height = answer.height;
-    const maxWidth = Math.min(
-      3840,
-      Math.max(320, Math.trunc(options.maxWidth ?? 1280)),
-    );
-    const scale = Math.min(1, maxWidth / answer.width);
-    const width = Math.round(answer.width * scale);
-    const height = Math.round(answer.height * scale);
     const format = options.format === "jpeg" ? "jpeg" : "png";
-    let image = this.sharp(Buffer.from(answer.bytes));
-    if (scale < 1) image = image.resize(width, height);
-    const bytes =
-      format === "jpeg"
-        ? await image.jpeg({ quality: 75 }).toBuffer()
-        : await image.png({ compressionLevel: 9 }).toBuffer();
+    const width = answer.width;
+    const height = answer.height;
+    const scale = answer.scale ?? 1;
+    const bytes = Buffer.from(answer.bytes);
+    session.width = answer.screenWidth ?? width;
+    session.height = answer.screenHeight ?? height;
     session.scale = scale;
     session.lastUsed = Date.now();
     const shot: Screenshot = {
@@ -313,8 +306,8 @@ export class DesktopSessions {
       bytes,
       width,
       height,
-      screenWidth: answer.width,
-      screenHeight: answer.height,
+      screenWidth: session.width,
+      screenHeight: session.height,
       scale,
       takenAt: Date.now(),
     };
@@ -408,12 +401,4 @@ export class DesktopSessions {
     for (const hostId of [...this.sessions.keys()]) this.close(hostId);
     this.images.clear();
   }
-}
-
-/** The parts of sharp this plugin uses. Termix provides sharp. */
-export interface SharpLike {
-  resize(width: number, height: number): SharpLike;
-  png(options?: { compressionLevel?: number }): SharpLike;
-  jpeg(options?: { quality?: number }): SharpLike;
-  toBuffer(): Promise<Buffer>;
 }

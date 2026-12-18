@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1
+
+### Fixed
+
+- Screenshots are scaled inside the engine worker. The plugin process cannot load sharp, so 0.1.0 did not start
+
 ## 0.1.0
 
 ### Added

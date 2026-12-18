@@ -38,7 +38,7 @@ Parts of upstream this plugin relies on:
 
 - `engine.termix` and `engine.api` in `manifest.json`. `resolveLogin` needs
   Termix 26.11.3.
-- `sharp` comes from Termix as a shared package.
+- No native modules: the plugin process blocks `process.dlopen`, so `sharp` cannot load. Screenshots are scaled in the worker (`src/backend/scale.ts`) and encoded by the engine WASM.
 - MCP route `/plugin-api/<id>/mcp` is allowed for API keys with the
   `operations:run` scope (core `key-scopes.ts`).
 

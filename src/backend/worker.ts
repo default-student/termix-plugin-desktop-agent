@@ -6,7 +6,13 @@ import type { FromWorker, Port } from "./vendor/engine/messages.js";
 import { EngineCore, type ClientFactory } from "./vendor/engine/worker/core.js";
 import { RdpClient } from "./vendor/engine/worker/rdp/client.js";
 import { VncClient } from "./vendor/engine/worker/vnc/client.js";
-import { loadWasm } from "./vendor/engine/worker/wasm.js";
+import {
+  loadWasm,
+  surfaceView,
+  type Wasm,
+} from "./vendor/engine/worker/wasm.js";
+import type { PixelSource } from "./vendor/engine/worker/display.js";
+import { downscaleRgba, targetSize } from "./scale.js";
 import { pixelSource, syncTimestamps } from "./worker-util.js";
 import {
   AGENT_USER,
@@ -18,6 +24,71 @@ const CLIENTS: Record<string, ClientFactory> = {
   rdp: (host) => new RdpClient(host),
   vnc: (host) => new VncClient(host),
 };
+
+/**
+ * The screen as PNG or JPEG, scaled to maxWidth. A scaled picture goes
+ * through a full size JPEG (quality 92) decoded into a WASM surface, since
+ * the plugin process cannot load native image libraries.
+ */
+function encodeScreenshot(
+  wasm: Wasm,
+  source: PixelSource,
+  format: "png" | "jpeg",
+  maxWidth: number,
+) {
+  const screenWidth = source.width;
+  const screenHeight = source.height;
+  const size = targetSize(screenWidth, screenHeight, maxWidth);
+  let bytes: Uint8Array;
+  if (size.scale === 1) {
+    bytes =
+      format === "jpeg"
+        ? source.jpeg(0, 0, screenWidth, screenHeight, 80)
+        : source.png(0, 0, screenWidth, screenHeight);
+  } else {
+    const full = new wasm.Surface(screenWidth, screenHeight);
+    try {
+      if (
+        !wasm.decode_jpeg_into(
+          full,
+          0,
+          0,
+          source.jpeg(0, 0, screenWidth, screenHeight, 92),
+        )
+      ) {
+        throw new Error("Could not read the screen");
+      }
+      const small = downscaleRgba(
+        surfaceView(wasm, full),
+        screenWidth,
+        screenHeight,
+        size.width,
+        size.height,
+      );
+      if (format === "png") {
+        bytes = wasm.encode_rgba_png(small, size.width, size.height);
+      } else {
+        const target = new wasm.Surface(size.width, size.height);
+        try {
+          surfaceView(wasm, target).set(small);
+          bytes = target.encode_jpeg(0, 0, size.width, size.height, 80);
+        } finally {
+          target.free();
+        }
+      }
+    } finally {
+      full.free();
+    }
+  }
+  return {
+    width: size.width,
+    height: size.height,
+    screenWidth,
+    screenHeight,
+    scale: size.scale,
+    bytes: new Uint8Array(bytes),
+  };
+}
 
 const port = parentPort;
 if (port) {
@@ -72,21 +143,15 @@ if (port) {
           break;
         }
         try {
-          const bytes =
-            message.format === "jpeg"
-              ? source.jpeg(0, 0, source.width, source.height, message.quality)
-              : source.png(0, 0, source.width, source.height);
-          const copy = new Uint8Array(bytes);
-          send(
-            {
-              t: "screenshot",
-              id: message.id,
-              width: source.width,
-              height: source.height,
-              bytes: copy,
-            },
-            [copy.buffer],
+          const shot = encodeScreenshot(
+            wasm,
+            source,
+            message.format,
+            message.maxWidth,
           );
+          send({ t: "screenshot", id: message.id, ...shot }, [
+            shot.bytes.buffer as ArrayBuffer,
+          ]);
         } catch (error) {
           send({
             t: "screenshot",
