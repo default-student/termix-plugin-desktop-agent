@@ -55,3 +55,31 @@ jobs:
           git push origin "$branch"
           gh pr create --title "Vendor Remote Desktop engine $AFTER" \
             --body "Upstream moved from $BEFORE to $AFTER. Typecheck, tests, build and validate passed. Bump the version and CHANGELOG, merge, then run Release. Test one screenshot on the real host afterwards."
+
+  operations-center:
+    # The MCP bridge for every Termix action (src/backend/termix-tools.ts)
+    # follows the Operations Center one. When upstream changes its mcp.ts or
+    # the core catalog rule, open an issue so a person compares and ports.
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare with the newest Operations Center release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          before=$(cat .github/operations-center-tag)
+          after=$(gh release view --repo Termix-SSH/Plugin-Operations-Center --json tagName -q .tagName)
+          echo "recorded $before, upstream $after"
+          [ "$before" = "$after" ] && exit 0
+          changed=$(gh api "repos/Termix-SSH/Plugin-Operations-Center/compare/$before...$after" \
+            -q '[.files[].filename | select(. == "src/backend/mcp.ts" or . == "manifest.json")] | join(", ")')
+          title="Operations Center $after: check the MCP bridge"
+          if gh issue list --state open --search "in:title \"$title\"" --json number -q '.[0].number' | grep -q .; then
+            echo "issue exists"; exit 0
+          fi
+          gh issue create --title "$title" --body "Operations Center moved from $before to $after. Changed files that matter here: ${changed:-none}.
+
+          Compare https://github.com/Termix-SSH/Plugin-Operations-Center/compare/$before...$after with src/backend/termix-tools.ts. Check whether upstream now passes \`confirmed\` (then the local difference can go) and whether core still hides unofficial plugins from the MCP catalog. Port if needed, then write $after into .github/operations-center-tag."

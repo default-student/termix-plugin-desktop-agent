@@ -48,6 +48,39 @@ Parts of upstream this plugin relies on:
   wait for auto-update. A version that asks for new capabilities waits for an
   admin.
 
+## Every Termix action over MCP (setting `allActions`)
+
+`src/backend/termix-tools.ts` follows the MCP bridge of the Operations Center
+(`src/backend/mcp.ts`, tag in `.github/operations-center-tag`). Same tool
+names, schemas and `list_hosts`. Local difference: destructive actions offer
+`confirmed` and pass it to `ctx.operations.invoke`. Operations Center does not,
+so `fleets.exec` and other destructive actions fail there with "needs
+confirmation".
+
+Why here and not a patch of the bundled Operations Center: the bundle sits in
+the Termix image. A patched copy has to be bind mounted and ported on every
+Termix update, otherwise old code silently replaces the new version. This
+plugin is released, tested and updated on its own.
+
+Termix core behaviour it relies on (checked against 26.12.1):
+
+- `ctx.operations.list({ surface: "mcp" })` leaves out actions of plugins not
+  signed as official (`operations/catalog.ts`). That is why this plugin's own
+  actions come in as the `desktop_*` tools instead.
+- `ctx.operations.invoke` checks only `operations:invoke` and `invokes`
+  (`"*"` here), keeps the API key's scopes and host grant, and passes
+  `confirmed` (`plugins/ctx-operations.ts`). The gate refuses destructive
+  actions without it (`operations/gate.ts`).
+- Operations Center rules match the origin by `via` (`"mcp"`), not by the
+  calling plugin, so rules for MCP apply unchanged.
+- Sensitive outputs are removed for the caller too, so screenshot bytes can
+  never travel in action data. They stay in this plugin's memory.
+
+The weekly upstream sync also compares the newest Operations Center release
+with the recorded tag and opens an issue when it moved. Check its `mcp.ts`
+diff, port what fits, then record the new tag. If upstream starts passing
+`confirmed`, nothing is lost: this endpoint keeps working the same way.
+
 ## Release and registry
 
 - Signing key: GitHub secret `TERMIX_PLUGIN_SIGNING_KEY` (never in the repo).

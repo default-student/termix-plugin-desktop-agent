@@ -1,7 +1,7 @@
 {
   "id": "desktop-agent",
   "name": "Desktop Agent",
-  "version": "0.1.3",
+  "version": "0.2.0",
   "description": "Lets AI tools see and use a host's remote desktop through Termix: screenshots, mouse and keyboard, with Termix logins and approval rules.",
   "author": {
     "name": "default-student"
@@ -15,6 +15,7 @@
     "Screenshot, click, type, key and scroll actions for RDP and VNC hosts",
     "Uses a login saved in Termix, never a copy",
     "Its own MCP endpoint that returns screenshots as images",
+    "Optional: one MCP server for every Termix action, with confirmation for destructive ones",
     "Every action goes through Termix rules, approvals and run history",
     "Built on the engine of the official Remote Desktop plugin"
   ],
@@ -57,6 +58,13 @@
           "default": 10,
           "min": 1,
           "max": 240
+        },
+        {
+          "key": "allActions",
+          "type": "boolean",
+          "labelKey": "settings.admin.allActions.label",
+          "descriptionKey": "settings.admin.allActions.description",
+          "default": false
         }
       ],
       "host": {
@@ -372,15 +380,7 @@
           "exclusive": true
         }
       ],
-      "invokes": [
-        "desktop-agent.screenshot",
-        "desktop-agent.click",
-        "desktop-agent.type",
-        "desktop-agent.key",
-        "desktop-agent.scroll",
-        "desktop-agent.status",
-        "desktop-agent.disconnect"
-      ]
+      "invokes": ["*"]
     }
   },
   "locales": "locales",

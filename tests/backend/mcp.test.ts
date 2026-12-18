@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { handleMcp, TOOLS } from "../../src/backend/mcp";
 
-const ctx = {} as never;
+const ctx = { settings: { get: async () => undefined } } as never;
 const sessions = {} as never;
 
 describe("mcp", () => {

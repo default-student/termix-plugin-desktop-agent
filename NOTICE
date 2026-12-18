@@ -8,3 +8,8 @@ src/backend/vendor/NOTICE.upstream and its license in
 src/backend/vendor/LICENSE.upstream. That engine includes IronRDP
 (https://github.com/Devolutions/IronRDP), MIT or Apache-2.0, and its Rust
 dependencies, compiled into src/backend/vendor/engine/wasm.
+
+src/backend/termix-tools.ts is adapted from src/backend/mcp.ts of the Termix
+Operations Center plugin (https://github.com/Termix-SSH/Plugin-Operations-Center),
+Copyright Termix contributors, Apache License 2.0. Changed: destructive actions
+take a confirmed flag, and the tools sit next to the desktop tools.

@@ -3,7 +3,8 @@
 A [Termix](https://github.com/Termix-SSH/Termix) plugin that lets AI tools see
 and use a host's remote desktop: screenshots, mouse and keyboard over RDP or
 VNC, with a login saved in Termix and every step under Termix approval rules.
-Screenshots reach MCP clients as real images.
+Screenshots reach MCP clients as real images. Optionally the same MCP endpoint
+offers every other Termix action too, so one MCP server is enough.
 
 Not an official Termix plugin. It vendors the built-in engine of the official
 [Remote Desktop plugin](https://github.com/Termix-SSH/Plugin-Remote-Desktop)

@@ -19,6 +19,10 @@ as Termix actions and through its own MCP endpoint. Read `FORK.md` first: it
 explains the vendored upstream engine, what must never be edited by hand and
 how releases and the registry work.
 
+With the admin setting `allActions` the MCP endpoint also offers every Termix
+action allowed for MCP (`src/backend/termix-tools.ts`, adapted from the
+Operations Center). FORK.md lists the core behaviour it relies on.
+
 ## Commands
 
 ```bash

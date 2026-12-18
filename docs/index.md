@@ -11,6 +11,12 @@ Desktop Agent lets an AI tool see and use a host's remote desktop through Termix
 
 Make an API key limited to operations and, if you like, to the desktop hosts. Add an MCP server with the URL `https://<your termix>/plugin-api/desktop-agent/mcp` and the key as a bearer token.
 
+### One MCP server for everything
+
+An admin can turn on "Offer every Termix action over MCP" in the plugin settings. The same endpoint then also offers `list_hosts` and every action other plugins allow for MCP, with the same tool names as the Operations Center endpoint, such as `fleets__exec`. So an AI tool needs only this one server. Every call runs as the key's owner, within the key's host limits, under the approval rules for MCP.
+
+Destructive actions take `confirmed`. Set it only after the user has agreed to that exact action; rules may still ask a person. The Operations Center endpoint has no such field, so destructive actions cannot run there.
+
 The tools are `desktop_list_hosts`, `desktop_screenshot`, `desktop_click`, `desktop_type`, `desktop_key`, `desktop_scroll`, `desktop_status` and `desktop_disconnect`. Click and scroll coordinates are pixels of the newest screenshot.
 
 ## Good to know

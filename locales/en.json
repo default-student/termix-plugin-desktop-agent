@@ -14,6 +14,10 @@
       "idleMinutes": {
         "label": "Close idle sessions after (minutes)",
         "description": "A desktop session with no action for this long is closed, so the screen is not held."
+      },
+      "allActions": {
+        "label": "Offer every Termix action over MCP",
+        "description": "The MCP endpoint of this plugin also offers every action other plugins allow for MCP, like the Operations Center endpoint, so one MCP server is enough. Destructive actions take confirmed. Approval rules for MCP still apply."
       }
     },
     "host": {

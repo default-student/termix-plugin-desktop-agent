@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0
+
+### Added
+
+- Admin setting "Offer every Termix action over MCP": the MCP endpoint also offers every action other plugins allow for MCP, with `list_hosts`, like the Operations Center endpoint, so one MCP server is enough
+- Destructive actions offered this way take `confirmed`, which is passed to the Termix gate
+
 ## 0.1.3
 
 ### Changed
