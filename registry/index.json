@@ -4,12 +4,37 @@
   "name": "default-student Termix plugins",
   "apiVersion": 1,
   "publicKey": "QJFHqVTnymMZSyo4loIl7d9W/AIBrqGI2dj/HsqS6qg=",
-  "updatedAt": "2026-12-18T13:08:01.296Z",
+  "updatedAt": "2026-12-18T13:19:22.549Z",
   "plugins": [
     {
       "id": "desktop-agent",
       "versions": [],
       "gated": [
+        {
+          "version": "0.1.3",
+          "api": "2",
+          "url": "https://github.com/default-student/termix-plugin-desktop-agent/releases/download/v0.1.3/desktop-agent-0.1.3.tmxplug",
+          "sha256": "4286cdbdc974f9a28c41f70e53e79328d5e259958d90fc0712f9a0cec206dd40",
+          "signature": "F0WkECh9QqSwJPJjhv0zAPRy3CfOjAy7nwFdy7WW2DbVkQkhvyvA6894zB32PUVuQl2ouiW/ov5JJkKTR+oUBw==",
+          "size": 2237985,
+          "capabilities": [
+            "hosts:read",
+            "credentials:read",
+            "network:serve",
+            "network:sockets",
+            "operations:provide",
+            "operations:invoke",
+            "ui:surface",
+            "files:own"
+          ],
+          "engine": {
+            "termix": ">=26.11.3-0",
+            "api": "^2.3.0"
+          },
+          "releaseNotesUrl": "https://github.com/default-student/termix-plugin-desktop-agent/releases/tag/v0.1.3",
+          "notes": "### Changed\n\n- MCP instructions and tool descriptions explain the workflow, coordinates, screen locking, security prompts, hidden dialogs and the known key limits",
+          "publishedAt": "2026-12-18T13:19:22.549Z"
+        },
         {
           "version": "0.1.2",
           "api": "2",
