@@ -4,12 +4,37 @@
   "name": "default-student Termix plugins",
   "apiVersion": 1,
   "publicKey": "QJFHqVTnymMZSyo4loIl7d9W/AIBrqGI2dj/HsqS6qg=",
-  "updatedAt": "2026-12-18T12:57:49.615Z",
+  "updatedAt": "2026-12-18T13:01:04.346Z",
   "plugins": [
     {
       "id": "desktop-agent",
       "versions": [],
       "gated": [
+        {
+          "version": "0.1.1",
+          "api": "2",
+          "url": "https://github.com/default-student/termix-plugin-desktop-agent/releases/download/v0.1.1/desktop-agent-0.1.1.tmxplug",
+          "sha256": "fd63ca4ef5713492af7803f71f7f28b182669114e1844fc28cc3d8c3d766ca31",
+          "signature": "zLtrHlLe6ZGZwWGM6THuQvjTwzj2xTt8eGj9R13ZUEbctrmcEwRG9tncFj0GFsTuT6pRY1FDaueenMuDCVeVDw==",
+          "size": 2236550,
+          "capabilities": [
+            "hosts:read",
+            "credentials:read",
+            "network:serve",
+            "network:sockets",
+            "operations:provide",
+            "operations:invoke",
+            "ui:surface",
+            "files:own"
+          ],
+          "engine": {
+            "termix": ">=26.11.3-0",
+            "api": "^2.3.0"
+          },
+          "releaseNotesUrl": "https://github.com/default-student/termix-plugin-desktop-agent/releases/tag/v0.1.1",
+          "notes": "### Fixed\n\n- Screenshots are scaled inside the engine worker. The plugin process cannot load sharp, so 0.1.0 did not start",
+          "publishedAt": "2026-12-18T13:01:04.346Z"
+        },
         {
           "version": "0.1.0",
           "api": "2",
