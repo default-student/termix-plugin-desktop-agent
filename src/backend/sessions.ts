@@ -9,6 +9,8 @@ import type { AgentFromWorker, AgentToWorker } from "./worker-messages.js";
 
 const CONNECT_TIMEOUT_MS = 45_000;
 const SCREENSHOT_TIMEOUT_MS = 20_000;
+/** How long a new session gets to draw before its first screenshot. */
+const FIRST_FRAME_MS = 3_000;
 const IMAGE_TTL_MS = 5 * 60_000;
 const MAX_IMAGES = 20;
 
@@ -110,6 +112,8 @@ interface Session {
   worker: Worker;
   ready: Promise<void>;
   lastUsed: number;
+  /** When the desktop first answered ready. */
+  readyAt: number;
   /** Scale of the last screenshot, for click coordinates. */
   scale: number;
   width: number;
@@ -197,6 +201,7 @@ export class DesktopSessions {
       worker,
       ready: Promise.resolve(),
       lastUsed: Date.now(),
+      readyAt: 0,
       scale: 1,
       width: config.width,
       height: config.height,
@@ -214,6 +219,7 @@ export class DesktopSessions {
         switch (message.t) {
           case "ready":
             clearTimeout(timer);
+            session.readyAt = Date.now();
             resolve();
             break;
           case "error":
@@ -267,6 +273,9 @@ export class DesktopSessions {
     options: { maxWidth?: number; format?: "png" | "jpeg" },
   ): Promise<Screenshot> {
     const session = await this.open(hostId, owner);
+    // Right after connecting the screen is still black; give it a moment.
+    const settle = session.readyAt + FIRST_FRAME_MS - Date.now();
+    if (settle > 0) await new Promise((resolve) => setTimeout(resolve, settle));
     const id = session.nextId++;
     const answer = await new Promise<
       Extract<AgentFromWorker, { t: "screenshot" }>

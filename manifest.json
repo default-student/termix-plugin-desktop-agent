@@ -1,7 +1,7 @@
 {
   "id": "desktop-agent",
   "name": "Desktop Agent",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Lets AI tools see and use a host's remote desktop through Termix: screenshots, mouse and keyboard, with Termix logins and approval rules.",
   "author": {
     "name": "default-student"

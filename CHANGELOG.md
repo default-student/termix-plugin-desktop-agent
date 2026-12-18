@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2
+
+### Fixed
+
+- The first screenshot after connecting waits until the desktop has drawn instead of returning a black picture
+
 ## 0.1.1
 
 ### Fixed
