@@ -4,12 +4,37 @@
   "name": "default-student Termix plugins",
   "apiVersion": 1,
   "publicKey": "QJFHqVTnymMZSyo4loIl7d9W/AIBrqGI2dj/HsqS6qg=",
-  "updatedAt": "2026-12-18T13:01:04.346Z",
+  "updatedAt": "2026-12-18T13:08:01.296Z",
   "plugins": [
     {
       "id": "desktop-agent",
       "versions": [],
       "gated": [
+        {
+          "version": "0.1.2",
+          "api": "2",
+          "url": "https://github.com/default-student/termix-plugin-desktop-agent/releases/download/v0.1.2/desktop-agent-0.1.2.tmxplug",
+          "sha256": "344e697aee69397de044e6b5a2be0f8696c1bb85b63cd977f1aa416277cd7b73",
+          "signature": "ewCkbng9+DKSHv9yYrQ9M66JxG5DD41PBxPIulEKSfK6b6QjcTm8POuzI6XGxQOSPUUMAtACKYZIJwYNoZn3Ag==",
+          "size": 2236878,
+          "capabilities": [
+            "hosts:read",
+            "credentials:read",
+            "network:serve",
+            "network:sockets",
+            "operations:provide",
+            "operations:invoke",
+            "ui:surface",
+            "files:own"
+          ],
+          "engine": {
+            "termix": ">=26.11.3-0",
+            "api": "^2.3.0"
+          },
+          "releaseNotesUrl": "https://github.com/default-student/termix-plugin-desktop-agent/releases/tag/v0.1.2",
+          "notes": "### Fixed\n\n- The first screenshot after connecting waits until the desktop has drawn instead of returning a black picture",
+          "publishedAt": "2026-12-18T13:08:01.296Z"
+        },
         {
           "version": "0.1.1",
           "api": "2",
