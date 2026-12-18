@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.3
+
+### Changed
+
+- MCP instructions and tool descriptions explain the workflow, coordinates, screen locking, security prompts, hidden dialogs and the known key limits
+
 ## 0.1.2
 
 ### Fixed

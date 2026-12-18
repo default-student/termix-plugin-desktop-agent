@@ -42,14 +42,28 @@ Parts of upstream this plugin relies on:
 - MCP route `/plugin-api/<id>/mcp` is allowed for API keys with the
   `operations:run` scope (core `key-scopes.ts`).
 
+- Termix caches a registry index for 15 minutes. After a release, an admin can
+  refresh it with `GET /plugins/registry?refresh=1` and then update the plugin
+  (`POST /plugins/desktop-agent/update` with `version` and `capabilities`), or
+  wait for auto-update. A version that asks for new capabilities waits for an
+  admin.
+
 ## Release and registry
 
 - Signing key: GitHub secret `TERMIX_PLUGIN_SIGNING_KEY` (never in the repo).
   Public key and key id: see README.
-- Release: `.github/workflows/release.yml` (official reusable workflow) from a
-  `dev-X.Y.Z` branch.
-- Registry index: `registry/index.json` in this repo, served through GitHub raw
-  or Pages. Termix pins the key fingerprint when the registry is added.
+- Release: bump the version in `manifest.json`, `package.json` and
+  `CHANGELOG.md` on main, then run `.github/workflows/release.yml` by hand. It
+  tests, builds, signs, verifies against the registry key, publishes the GitHub
+  release and commits the updated `registry/index.json`. The official reusable
+  workflow is not used, so the signing key never reaches code pinned to a
+  moving branch.
+- Registry index: `registry/index.json` in this repo, served through GitHub raw.
+  Versions sit in `gated` because they need Termix newer than 26.10.2. Termix
+  pins the key fingerprint when the registry is added.
+- Upstream sync: `.github/workflows/upstream-sync.yml` checks weekly, vendors the
+  newest stable tag, runs every check and opens a pull request. Merge, bump the
+  version, release, then test on a real host.
 
 ## Checks before a release
 

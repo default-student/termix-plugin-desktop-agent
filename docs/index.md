@@ -17,4 +17,8 @@ The tools are `desktop_list_hosts`, `desktop_screenshot`, `desktop_click`, `desk
 
 - An RDP session to Windows takes over the signed in user's session and locks the local screen. Disconnect when done. Idle sessions close after the time set in the plugin settings.
 - One user at a time per host.
+- Work in small steps: screenshot, act, screenshot again. Coordinates are pixels of the newest screenshot. Set `maxWidth` to the screen width for exact coordinates.
+- Keyboard shortcuts are more reliable than small click targets. Text is typed with the layout set on the host, so umlauts and symbols work.
+- Known limit: End, Ctrl+End, PageUp and PageDown may not arrive. Use the wheel or Ctrl+Home with the arrow keys.
+- Windows that stay on top can hide dialogs of other programs. Check which window is active before pressing keys.
 - Screenshots stay in memory for five minutes and never reach the run history.

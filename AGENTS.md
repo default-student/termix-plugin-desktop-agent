@@ -67,9 +67,23 @@ file per theme scoped under `.<id>`). A theme only plugin has no `src/`: just `m
 - `docs/` and the section below still match what the plugin does
 - User facing changes are in `CHANGELOG.md` under the version they ship in
 
-## About this plugin
+## Plugin notes
 
-Keep this section current when the plugin changes: what it does, how it is put together, decisions that
-aren't obvious from the code, and anything that has bitten you before.
+Keep this section current when the plugin changes: decisions that aren't obvious from the code, and anything
+that has bitten you before.
 
-- What it does: a template example that keeps short notes per user. Replace this.
+- Layout: `src/backend/worker.ts` runs one headless engine session per worker (vendored
+  `src/backend/vendor/engine`, never edit by hand, see `FORK.md`). `sessions.ts` owns workers, logins and
+  the screenshot cache. `operations.ts` registers the Termix actions. `mcp.ts` is the MCP endpoint; it calls
+  the actions through `ctx.operations.invoke` so rules, approvals and history apply.
+- No native modules. The plugin process blocks `process.dlopen` (0.1.0 failed to start because of
+  `sharp`). Image work happens in the worker: `scale.ts` plus the engine WASM encoders.
+- A new session draws a black screen for a moment. `screenshot` waits `FIRST_FRAME_MS` after ready.
+- The MCP tool descriptions and server instructions are what other agents read. Put usage rules and known
+  limits there, not only in docs.
+- Known limit: End, Ctrl+End, PageUp and PageDown did not arrive on a Windows 10 RDP host although the
+  engine emits the right scancodes (0x14F, 0x149, 0x151). Unclear whether upstream has the same issue.
+- Releases come from `.github/workflows/release.yml` only (signing key is a repo secret). Termix caches a
+  registry index for 15 minutes; an admin can force a refresh with `GET /plugins/registry?refresh=1`.
+- Test a release on a real host: screenshot, a harmless input in an editor, screenshot to check,
+  disconnect. Never click security prompts on someone's desktop.
