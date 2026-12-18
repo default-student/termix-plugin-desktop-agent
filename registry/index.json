@@ -4,6 +4,57 @@
   "name": "default-student Termix plugins",
   "apiVersion": 1,
   "publicKey": "QJFHqVTnymMZSyo4loIl7d9W/AIBrqGI2dj/HsqS6qg=",
-  "updatedAt": "2026-12-18T00:00:00.000Z",
-  "plugins": []
+  "updatedAt": "2026-12-18T12:57:49.615Z",
+  "plugins": [
+    {
+      "id": "desktop-agent",
+      "versions": [],
+      "gated": [
+        {
+          "version": "0.1.0",
+          "api": "2",
+          "url": "https://github.com/default-student/termix-plugin-desktop-agent/releases/download/v0.1.0/desktop-agent-0.1.0.tmxplug",
+          "sha256": "88532bb6988575a272187405ee4365d5d4860c30ca7a6cc67bafe5390859060d",
+          "signature": "3dFvTqpznl+LvhExP66JETYRdbpGd++hTaIzsmEsjkWPm4sTDL+KYI8Do1yT7j3ZDHy1qMcmWgNgHBmLN0GODw==",
+          "size": 2234798,
+          "capabilities": [
+            "hosts:read",
+            "credentials:read",
+            "network:serve",
+            "network:sockets",
+            "operations:provide",
+            "operations:invoke",
+            "ui:surface",
+            "files:own"
+          ],
+          "engine": {
+            "termix": ">=26.11.3-0",
+            "api": "^2.3.0"
+          },
+          "releaseNotesUrl": "https://github.com/default-student/termix-plugin-desktop-agent/releases/tag/v0.1.0",
+          "notes": "### Added\n\n- Screenshot, click, type, key, scroll, status and disconnect actions for RDP and VNC hosts\n- An MCP endpoint at `/plugin-api/desktop-agent/mcp` that returns screenshots as images\n- Logins come from a credential saved in Termix\n- Idle sessions close after a set time so the desktop is not held\n- Built on the engine of the official Remote Desktop plugin 1.4.5",
+          "publishedAt": "2026-12-18T12:57:49.614Z"
+        }
+      ],
+      "name": "Desktop Agent",
+      "description": "Lets AI tools see and use a host's remote desktop through Termix: screenshots, mouse and keyboard, with Termix logins and approval rules.",
+      "author": "default-student",
+      "category": "Terminal",
+      "repository": "https://github.com/default-student/termix-plugin-desktop-agent",
+      "icon": "Bot",
+      "docs": "https://github.com/default-student/termix-plugin-desktop-agent/tree/main/docs",
+      "features": [
+        "Screenshot, click, type, key and scroll actions for RDP and VNC hosts",
+        "Uses a login saved in Termix, never a copy",
+        "Its own MCP endpoint that returns screenshots as images",
+        "Every action goes through Termix rules, approvals and run history",
+        "Built on the engine of the official Remote Desktop plugin"
+      ],
+      "contributes": [
+        "permissions",
+        "settings",
+        "operations"
+      ]
+    }
+  ]
 }
