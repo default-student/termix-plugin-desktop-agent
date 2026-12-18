@@ -1,0 +1,11 @@
+# Changelog
+
+## 0.1.0
+
+### Added
+
+- Screenshot, click, type, key, scroll, status and disconnect actions for RDP and VNC hosts
+- An MCP endpoint at `/plugin-api/desktop-agent/mcp` that returns screenshots as images
+- Logins come from a credential saved in Termix
+- Idle sessions close after a set time so the desktop is not held
+- Built on the engine of the official Remote Desktop plugin 1.4.5

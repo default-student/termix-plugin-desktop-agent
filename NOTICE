@@ -1,0 +1,10 @@
+Termix Desktop Agent plugin
+Licensed under the Apache License 2.0.
+
+src/backend/vendor/engine is copied unchanged from the Termix Remote Desktop
+plugin (https://github.com/Termix-SSH/Plugin-Remote-Desktop), Copyright Termix
+contributors, Apache License 2.0. Its own notices are in
+src/backend/vendor/NOTICE.upstream and its license in
+src/backend/vendor/LICENSE.upstream. That engine includes IronRDP
+(https://github.com/Devolutions/IronRDP), MIT or Apache-2.0, and its Rust
+dependencies, compiled into src/backend/vendor/engine/wasm.

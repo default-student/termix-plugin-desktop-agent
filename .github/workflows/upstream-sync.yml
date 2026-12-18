@@ -1,0 +1,57 @@
+name: Upstream sync
+
+# Weekly check for a new stable release of the official Remote Desktop
+# plugin. Vendors its engine, runs every check and opens a pull request.
+# Any failure stops here: a person ports it deliberately.
+
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Vendor the newest upstream tag
+        id: sync
+        run: |
+          before=$(cat .github/upstream-release-tag)
+          node scripts/sync-upstream.mjs --latest
+          after=$(cat .github/upstream-release-tag)
+          echo "before=$before" >> "$GITHUB_OUTPUT"
+          echo "after=$after" >> "$GITHUB_OUTPUT"
+      - name: Check
+        if: steps.sync.outputs.before != steps.sync.outputs.after
+        run: |
+          npm run typecheck
+          npm test
+          npm run build
+          npx termix-plugin validate
+      - name: Open a pull request
+        if: steps.sync.outputs.before != steps.sync.outputs.after
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AFTER: ${{ steps.sync.outputs.after }}
+          BEFORE: ${{ steps.sync.outputs.before }}
+        run: |
+          branch="upstream/$AFTER"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898319+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add -A src/backend/vendor .github/upstream-release-tag
+          git commit -m "chore: vendor Remote Desktop engine $AFTER"
+          git push origin "$branch"
+          gh pr create --title "Vendor Remote Desktop engine $AFTER" \
+            --body "Upstream moved from $BEFORE to $AFTER. Typecheck, tests, build and validate passed. Bump the version and CHANGELOG, merge, then run Release. Test one screenshot on the real host afterwards."

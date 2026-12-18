@@ -1,0 +1,9 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Termix-SSH/Termix-Registry/main/registry-index-schema.json",
+  "registry": "default-student",
+  "name": "default-student Termix plugins",
+  "apiVersion": 1,
+  "publicKey": "QJFHqVTnymMZSyo4loIl7d9W/AIBrqGI2dj/HsqS6qg=",
+  "updatedAt": "2026-12-18T00:00:00.000Z",
+  "plugins": []
+}

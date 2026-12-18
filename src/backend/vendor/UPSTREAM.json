@@ -1,0 +1,6 @@
+{
+  "repository": "https://github.com/Termix-SSH/Plugin-Remote-Desktop.git",
+  "tag": "v1.4.5",
+  "commit": "a23b1562c0e42852df486a8f4adcd5cdc7dae694",
+  "path": "src/backend/engine"
+}

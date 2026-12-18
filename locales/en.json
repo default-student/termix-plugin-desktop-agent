@@ -1,0 +1,109 @@
+{
+  "plugin": {
+    "name": "Desktop Agent",
+    "description": "Lets AI tools see and use a host's remote desktop through Termix: screenshots, mouse and keyboard, with Termix logins and approval rules."
+  },
+  "permissions": {
+    "use": {
+      "title": "Use Desktop Agent",
+      "description": "Take screenshots of a host's remote desktop and send mouse and keyboard input to it."
+    }
+  },
+  "settings": {
+    "admin": {
+      "idleMinutes": {
+        "label": "Close idle sessions after (minutes)",
+        "description": "A desktop session with no action for this long is closed, so the screen is not held."
+      }
+    },
+    "host": {
+      "enabled": {
+        "label": "Desktop Agent",
+        "description": "Allow AI tools to see and use this host's desktop."
+      },
+      "protocol": {
+        "label": "Protocol",
+        "rdp": "RDP",
+        "vnc": "VNC"
+      },
+      "port": {
+        "label": "Port",
+        "description": "Empty uses 3389 for RDP and 5900 for VNC."
+      },
+      "credentialId": {
+        "label": "Saved credential id",
+        "description": "Id of a credential saved in Termix with the desktop's username and password. The password never leaves Termix."
+      },
+      "domain": {
+        "label": "Windows domain"
+      },
+      "security": {
+        "label": "RDP security",
+        "nla": "NLA",
+        "tls": "TLS",
+        "any": "Any"
+      },
+      "ignoreCert": {
+        "label": "Accept the server certificate without checking",
+        "description": "Only for a self-signed certificate you checked yourself."
+      },
+      "width": {
+        "label": "Screen width"
+      },
+      "height": {
+        "label": "Screen height"
+      },
+      "keyboardLayout": {
+        "label": "Keyboard layout",
+        "description": "The desktop's layout as a guacd name, for example de-de-qwertz or en-us-qwerty."
+      }
+    }
+  },
+  "operations": {
+    "screenshot": {
+      "title": "Desktop screenshot",
+      "description": "Connects if needed and returns the current screen. Coordinates for click and scroll are in this picture's pixels."
+    },
+    "click": {
+      "title": "Desktop click",
+      "description": "Moves the pointer to x, y of the last screenshot and clicks. Button none only moves."
+    },
+    "type": {
+      "title": "Desktop type text",
+      "description": "Types text on the desktop's keyboard."
+    },
+    "key": {
+      "title": "Desktop key",
+      "description": "Presses a key or a combination like ctrl+c, alt+f4, win+r or enter. Several combinations separated by spaces run one after another."
+    },
+    "scroll": {
+      "title": "Desktop scroll",
+      "description": "Scrolls at x, y of the last screenshot. Negative amounts scroll up."
+    },
+    "status": {
+      "title": "Desktop session status",
+      "description": "Whether a desktop session is open and its screen size."
+    },
+    "disconnect": {
+      "title": "Desktop disconnect",
+      "description": "Closes the desktop session."
+    },
+    "inputs": {
+      "maxWidth": "Largest picture width",
+      "format": "Picture format",
+      "png": "PNG",
+      "jpeg": "JPEG",
+      "x": "X",
+      "y": "Y",
+      "button": "Button",
+      "left": "Left",
+      "right": "Right",
+      "middle": "Middle",
+      "none": "None, only move",
+      "clicks": "Clicks",
+      "text": "Text",
+      "keys": "Keys",
+      "amount": "Amount"
+    }
+  }
+}

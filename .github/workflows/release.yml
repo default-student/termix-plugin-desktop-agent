@@ -1,0 +1,71 @@
+name: Release
+
+# Run by hand on main after bumping the version in manifest.json,
+# package.json and CHANGELOG.md. Tests, builds, signs with this repo's own
+# key, publishes a GitHub release and lists it in registry/index.json.
+# The signing key never leaves this workflow.
+
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Version
+        id: version
+        run: |
+          version=$(node -p "require('./manifest.json').version")
+          test "$version" = "$(node -p "require('./package.json').version")"
+          if gh release view "v$version" >/dev/null 2>&1; then
+            echo "v$version is already released. Bump the version first."; exit 1
+          fi
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npx termix-plugin validate
+      - run: npx termix-plugin pack --out release
+      - name: Sign
+        env:
+          TERMIX_PLUGIN_SIGNING_KEY: ${{ secrets.TERMIX_PLUGIN_SIGNING_KEY }}
+        run: npx termix-plugin sign release/*.tmxplug
+      - name: Verify against the registry key
+        run: npx termix-plugin verify release/*.tmxplug --key "$(node -p "require('./registry/index.json').publicKey")"
+      - name: Update the registry index
+        run: node scripts/update-registry.mjs release/*.tmxplug "${{ steps.version.outputs.tag }}"
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898319+github-actions[bot]@users.noreply.github.com"
+          git add registry/index.json
+          git commit -m "chore: list $TAG in the registry"
+          git tag "$TAG" HEAD~1
+          git push origin HEAD:main "$TAG"
+          gh release create "$TAG" release/*.tmxplug release/*.tmxplug.sig \
+            --title "$TAG" --notes "$(node -e "
+              const t=require('fs').readFileSync('CHANGELOG.md','utf8');
+              const v=process.argv[1].slice(1);
+              const s=t.split('\n## ').find(x=>x.startsWith(v+'\n'));
+              console.log(s?s.slice(v.length+1).trim():'');" "$TAG")"

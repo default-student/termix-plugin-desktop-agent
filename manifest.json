@@ -1,0 +1,388 @@
+{
+  "id": "desktop-agent",
+  "name": "Desktop Agent",
+  "version": "0.1.0",
+  "description": "Lets AI tools see and use a host's remote desktop through Termix: screenshots, mouse and keyboard, with Termix logins and approval rules.",
+  "author": {
+    "name": "default-student"
+  },
+  "license": "Apache-2.0",
+  "repository": "https://github.com/default-student/termix-plugin-desktop-agent",
+  "docs": "https://github.com/default-student/termix-plugin-desktop-agent/tree/main/docs",
+  "category": "Terminal",
+  "icon": "Bot",
+  "features": [
+    "Screenshot, click, type, key and scroll actions for RDP and VNC hosts",
+    "Uses a login saved in Termix, never a copy",
+    "Its own MCP endpoint that returns screenshots as images",
+    "Every action goes through Termix rules, approvals and run history",
+    "Built on the engine of the official Remote Desktop plugin"
+  ],
+  "env": [],
+  "engine": {
+    "termix": ">=26.11.3-0",
+    "api": "^2.3.0"
+  },
+  "capabilities": [
+    "hosts:read",
+    "credentials:read",
+    "network:serve",
+    "network:sockets",
+    "operations:provide",
+    "operations:invoke",
+    "ui:surface",
+    "files:own"
+  ],
+  "sandbox": {
+    "schedules": [],
+    "events": [],
+    "workers": true
+  },
+  "contributes": {
+    "permissions": [
+      {
+        "name": "use",
+        "titleKey": "permissions.use.title",
+        "descriptionKey": "permissions.use.description",
+        "defaultRoles": ["admin"]
+      }
+    ],
+    "settings": {
+      "admin": [
+        {
+          "key": "idleMinutes",
+          "type": "number",
+          "labelKey": "settings.admin.idleMinutes.label",
+          "descriptionKey": "settings.admin.idleMinutes.description",
+          "default": 10,
+          "min": 1,
+          "max": 240
+        }
+      ],
+      "host": {
+        "enableKey": "enabled",
+        "enableLabelKey": "settings.host.enabled.label",
+        "enableDescriptionKey": "settings.host.enabled.description",
+        "fields": [
+          {
+            "key": "protocol",
+            "type": "select",
+            "labelKey": "settings.host.protocol.label",
+            "default": "rdp",
+            "options": [
+              {
+                "value": "rdp",
+                "labelKey": "settings.host.protocol.rdp"
+              },
+              {
+                "value": "vnc",
+                "labelKey": "settings.host.protocol.vnc"
+              }
+            ],
+            "defaultable": false
+          },
+          {
+            "key": "port",
+            "type": "number",
+            "labelKey": "settings.host.port.label",
+            "descriptionKey": "settings.host.port.description",
+            "min": 1,
+            "max": 65535,
+            "defaultable": false
+          },
+          {
+            "key": "credentialId",
+            "type": "number",
+            "labelKey": "settings.host.credentialId.label",
+            "descriptionKey": "settings.host.credentialId.description",
+            "min": 1,
+            "defaultable": false
+          },
+          {
+            "key": "domain",
+            "type": "string",
+            "labelKey": "settings.host.domain.label",
+            "defaultable": false
+          },
+          {
+            "key": "security",
+            "type": "select",
+            "labelKey": "settings.host.security.label",
+            "default": "nla",
+            "options": [
+              {
+                "value": "nla",
+                "labelKey": "settings.host.security.nla"
+              },
+              {
+                "value": "tls",
+                "labelKey": "settings.host.security.tls"
+              },
+              {
+                "value": "any",
+                "labelKey": "settings.host.security.any"
+              }
+            ]
+          },
+          {
+            "key": "ignoreCert",
+            "type": "boolean",
+            "labelKey": "settings.host.ignoreCert.label",
+            "descriptionKey": "settings.host.ignoreCert.description",
+            "default": false,
+            "defaultable": false
+          },
+          {
+            "key": "width",
+            "type": "number",
+            "labelKey": "settings.host.width.label",
+            "default": 1600,
+            "min": 640,
+            "max": 3840
+          },
+          {
+            "key": "height",
+            "type": "number",
+            "labelKey": "settings.host.height.label",
+            "default": 900,
+            "min": 480,
+            "max": 2160
+          },
+          {
+            "key": "keyboardLayout",
+            "type": "string",
+            "labelKey": "settings.host.keyboardLayout.label",
+            "descriptionKey": "settings.host.keyboardLayout.description",
+            "default": "de-de-qwertz"
+          }
+        ]
+      }
+    },
+    "operations": {
+      "actions": [
+        {
+          "id": "desktop-agent.screenshot",
+          "titleKey": "operations.screenshot.title",
+          "descriptionKey": "operations.screenshot.description",
+          "scope": "host",
+          "risk": "read",
+          "permission": "use",
+          "hostAccess": "connect",
+          "surfaces": {
+            "assistant": true,
+            "mcp": true,
+            "palette": false
+          },
+          "inputs": [
+            {
+              "key": "maxWidth",
+              "type": "number",
+              "labelKey": "operations.inputs.maxWidth",
+              "required": false,
+              "min": 320,
+              "max": 3840
+            },
+            {
+              "key": "format",
+              "type": "select",
+              "labelKey": "operations.inputs.format",
+              "options": [
+                {
+                  "value": "png",
+                  "labelKey": "operations.inputs.png"
+                },
+                {
+                  "value": "jpeg",
+                  "labelKey": "operations.inputs.jpeg"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "desktop-agent.click",
+          "titleKey": "operations.click.title",
+          "descriptionKey": "operations.click.description",
+          "scope": "host",
+          "risk": "change",
+          "permission": "use",
+          "hostAccess": "connect",
+          "surfaces": {
+            "assistant": true,
+            "mcp": true,
+            "palette": false
+          },
+          "inputs": [
+            {
+              "key": "x",
+              "type": "number",
+              "labelKey": "operations.inputs.x",
+              "required": true
+            },
+            {
+              "key": "y",
+              "type": "number",
+              "labelKey": "operations.inputs.y",
+              "required": true
+            },
+            {
+              "key": "button",
+              "type": "select",
+              "labelKey": "operations.inputs.button",
+              "options": [
+                {
+                  "value": "left",
+                  "labelKey": "operations.inputs.left"
+                },
+                {
+                  "value": "right",
+                  "labelKey": "operations.inputs.right"
+                },
+                {
+                  "value": "middle",
+                  "labelKey": "operations.inputs.middle"
+                },
+                {
+                  "value": "none",
+                  "labelKey": "operations.inputs.none"
+                }
+              ]
+            },
+            {
+              "key": "clicks",
+              "type": "number",
+              "labelKey": "operations.inputs.clicks",
+              "required": false,
+              "min": 1,
+              "max": 3
+            }
+          ],
+          "exclusive": true
+        },
+        {
+          "id": "desktop-agent.type",
+          "titleKey": "operations.type.title",
+          "descriptionKey": "operations.type.description",
+          "scope": "host",
+          "risk": "change",
+          "permission": "use",
+          "hostAccess": "connect",
+          "surfaces": {
+            "assistant": true,
+            "mcp": true,
+            "palette": false
+          },
+          "inputs": [
+            {
+              "key": "text",
+              "type": "textarea",
+              "labelKey": "operations.inputs.text",
+              "required": true
+            }
+          ],
+          "exclusive": true
+        },
+        {
+          "id": "desktop-agent.key",
+          "titleKey": "operations.key.title",
+          "descriptionKey": "operations.key.description",
+          "scope": "host",
+          "risk": "change",
+          "permission": "use",
+          "hostAccess": "connect",
+          "surfaces": {
+            "assistant": true,
+            "mcp": true,
+            "palette": false
+          },
+          "inputs": [
+            {
+              "key": "keys",
+              "type": "string",
+              "labelKey": "operations.inputs.keys",
+              "required": true
+            }
+          ],
+          "exclusive": true
+        },
+        {
+          "id": "desktop-agent.scroll",
+          "titleKey": "operations.scroll.title",
+          "descriptionKey": "operations.scroll.description",
+          "scope": "host",
+          "risk": "change",
+          "permission": "use",
+          "hostAccess": "connect",
+          "surfaces": {
+            "assistant": true,
+            "mcp": true,
+            "palette": false
+          },
+          "inputs": [
+            {
+              "key": "x",
+              "type": "number",
+              "labelKey": "operations.inputs.x",
+              "required": true
+            },
+            {
+              "key": "y",
+              "type": "number",
+              "labelKey": "operations.inputs.y",
+              "required": true
+            },
+            {
+              "key": "amount",
+              "type": "number",
+              "labelKey": "operations.inputs.amount",
+              "required": true,
+              "min": -50,
+              "max": 50
+            }
+          ],
+          "exclusive": true
+        },
+        {
+          "id": "desktop-agent.status",
+          "titleKey": "operations.status.title",
+          "descriptionKey": "operations.status.description",
+          "scope": "host",
+          "risk": "read",
+          "permission": "use",
+          "hostAccess": "connect",
+          "surfaces": {
+            "assistant": true,
+            "mcp": true,
+            "palette": false
+          }
+        },
+        {
+          "id": "desktop-agent.disconnect",
+          "titleKey": "operations.disconnect.title",
+          "descriptionKey": "operations.disconnect.description",
+          "scope": "host",
+          "risk": "change",
+          "permission": "use",
+          "hostAccess": "connect",
+          "surfaces": {
+            "assistant": true,
+            "mcp": true,
+            "palette": false
+          },
+          "exclusive": true
+        }
+      ],
+      "invokes": [
+        "desktop-agent.screenshot",
+        "desktop-agent.click",
+        "desktop-agent.type",
+        "desktop-agent.key",
+        "desktop-agent.scroll",
+        "desktop-agent.status",
+        "desktop-agent.disconnect"
+      ]
+    }
+  },
+  "locales": "locales",
+  "platforms": ["linux", "win32", "darwin"]
+}
